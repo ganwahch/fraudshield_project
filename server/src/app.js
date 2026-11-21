@@ -15,12 +15,16 @@ const app = express();
 
 // ---- Global middleware ----
 // Allow the configured client URL, plus any localhost port during development.
-const allowedOrigins = [process.env.CLIENT_URL || "http://localhost:5173"];
+const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
 app.use(
   cors({
     origin: (origin, callback) => {
       if (!origin) return callback(null, true); // allow curl / server-to-server
-      if (allowedOrigins.includes(origin) || /^http:\/\/localhost:\d+$/.test(origin)) {
+      if (
+        clientUrl === "*" ||
+        clientUrl === origin ||
+        /^http:\/\/localhost:\d+$/.test(origin)
+      ) {
         return callback(null, true);
       }
       return callback(new Error("Not allowed by CORS"));
